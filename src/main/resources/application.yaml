@@ -1,0 +1,73 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: fama-Auth
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: email,profile
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ecommerce?currentSchema=auth}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: auth
+  flyway:
+    locations: classpath:db/migration
+    schemas: auth
+    default-schema: auth
+    baseline-on-migrate: true
+    baseline-version: 0
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+  refresh-expiration: 604800000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:false}
+
+redisson:
+  single-server-config:
+    address: ${REDIS_ADDRESS:redis://localhost:6379}
+    connection-minimum-idle-size: 2
+    connection-pool-size: 10
+
+rate-limit:
+  login:
+    max-attempts: 5
+    duration-minutes: 1
+  register:
+    max-attempts: 3
+    duration-minutes: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    version: 1.0.0
